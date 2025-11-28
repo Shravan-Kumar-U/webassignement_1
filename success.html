@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Successful</title>
+    <style>
+        :root {
+            --primary-color: #27ae60;
+            --secondary-color: #2c3e50;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .success-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .success-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .success-header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .success-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .success-body {
+            padding: 30px;
+        }
+        
+        .user-info {
+            background: var(--light-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .info-item {
+            margin-bottom: 10px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .info-value {
+            color: #555;
+        }
+        
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin: 0 10px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background: #219653;
+        }
+        
+        .btn-secondary {
+            background: var(--secondary-color);
+        }
+        
+        .btn-secondary:hover {
+            background: #1a252f;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="success-card">
+            <div class="success-header">
+                <div class="success-icon">✅</div>
+                <h1>Registration Successful!</h1>
+                <p>Thank you for registering with us</p>
+            </div>
+            
+            <div class="success-body">
+                <div class="user-info">
+                    <h2>Your Registration Details</h2>
+                    <div id="registrationDetails">
+                        <!-- Data will be inserted here by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="actions">
+                    <a href="index.html" class="btn">Register Another</a>
+                    <button onclick="printPage()" class="btn btn-secondary">Print Confirmation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Display registration data
+        document.addEventListener('DOMContentLoaded', function() {
+            const registrationData = JSON.parse(localStorage.getItem('registrationData'));
+            const detailsContainer = document.getElementById('registrationDetails');
+            
+            if (!registrationData) {
+                detailsContainer.innerHTML = `
+                    <div class="no-data">
+                        <p>No registration data found.</p>
+                        <p>Please complete the registration form first.</p>
+                        <a href="index.html" class="btn">Go to Registration Form</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Map values to display names
+            const genderMap = {
+                'male': 'Male',
+                'female': 'Female',
+                'other': 'Other',
+                'prefer-not-to-say': 'Prefer not to say'
+            };
+            
+            const countryMap = {
+                'usa': 'United States',
+                'canada': 'Canada',
+                'uk': 'United Kingdom',
+                'australia': 'Australia',
+                'india': 'India',
+                'other': 'Other'
+            };
+            
+            const educationMap = {
+                'high-school': 'High School',
+                'associate': 'Associate Degree',
+                'bachelor': 'Bachelor\'s Degree',
+                'master': 'Master\'s Degree',
+                'phd': 'PhD',
+                'other': 'Other'
+            };
+            
+            const courseMap = {
+                'web-development': 'Web Development',
+                'data-science': 'Data Science',
+                'digital-marketing': 'Digital Marketing',
+                'graphic-design': 'Graphic Design',
+                'business-management': 'Business Management',
+                'other': 'Other'
+            };
+            
+            // Format date
+            function formatDate(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+            
+            // Generate HTML for registration details
+            const detailsHTML = `
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Full Name:</span>
+                        <div class="info-value">${registrationData.firstName} ${registrationData.lastName}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Email:</span>
+                        <div class="info-value">${registrationData.email}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Phone:</span>
+                        <div class="info-value">${registrationData.phone}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Date of Birth:</span>
+                        <div class="info-value">${formatDate(registrationData.dob)}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Gender:</span>
+                        <div class="info-value">${genderMap[registrationData.gender] || registrationData.gender}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Address:</span>
+                        <div class="info-value">${registrationData.address}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">City:</span>
+                        <div class="info-value">${registrationData.city}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">State:</span>
+                        <div class="info-value">${registrationData.state}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">ZIP Code:</span>
+                        <div class="info-value">${registrationData.zipCode}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Country:</span>
+                        <div class="info-value">${countryMap[registrationData.country] || registrationData.country}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Education:</span>
+                        <div class="info-value">${educationMap[registrationData.education] || registrationData.education}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Course:</span>
+                        <div class="info-value">${courseMap[registrationData.course] || registrationData.course}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Newsletter:</span>
+                        <div class="info-value">${registrationData.newsletter}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Submission Date:</span>
+                        <div class="info-value">${registrationData.submissionDate}</div>
+                    </div>
+                </div>
+            `;
+            
+            detailsContainer.innerHTML = detailsHTML;
+        });
+        
+        function printPage() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
